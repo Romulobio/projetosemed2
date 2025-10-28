@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal do Professor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles-professor.css">
+</head>
+<body>
+  <!-- Cabeçalho -->
+  <header class="header-professor">
+    <div class="header-left">
+      <img src="./img/logocd2.png" alt="Logo" class="logo-header">
+      <div class="professor-info">
+        <span id="nome-professor"></span>
+        <span id="colegio-professor">Colégio Municipal Monsenhor Galvão</span>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div id="data-atual"></div>
+    </div>
+
+    <div class="header-right">
+      <button onclick="toggleMenu()">☰ Menu</button>
+      <div id="dropdownMenu" class="dropdown-menu">
+        <a href="#" onclick="sair()">Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo principal -->
+  <main class="conteudo">
+    <h1>Bem-vindo ao Portal do Professor</h1>
+
+    <div class="botoes-funcionalidades">
+      <div class="botao" onclick="abrirFrequencia()">📊 Frequência</div>
+      <div class="botao" onclick="abrirDiario()">🏫 Diário Digital</div>
+      <div class="botao" onclick="abrirRelatorios()">📈 Relatórios</div>
+      <div class="botao" onclick="abrirnotas()">🗓️ Cronograma de Notas</div>
+    </div>
+  </main>
+
+  <!-- Rodapé -->
+  <footer>
+    © 2025 - Portal do Professor | Sistema Escolar Integrado
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // ===============================
+    // Verificação do Professor Logado
+    // ===============================
+    function verificarProfessor() {
+      const usuario = JSON.parse(localStorage.getItem('usuarioLogado'));
+      if (!usuario || usuario.tipo !== 'professor') {
+        window.location.href = 'index.html';
+      }
+      document.getElementById('nome-professor').textContent = usuario.nome;
+      atualizarData();
+    }
+
+    // ===============================
+    // Exibe Data Atual no Cabeçalho
+    // ===============================
+    function atualizarData() {
+      const data = new Date();
+      const opcoes = { day: '2-digit', month: 'long', year: 'numeric' };
+      document.getElementById('data-atual').textContent =
+        data.toLocaleDateString('pt-BR', opcoes);
+    }
+
+    // ===============================
+    // Botões de Navegação
+    // ===============================
+    function abrirFrequencia() { window.location.href = 'frequencia.html'; }
+    function abrirDiario() { window.location.href = 'diario.html'; }
+    function abrirRelatorios() { window.location.href = 'relatorios.html'; }
+    function abrirnotas() { window.location.href = 'notas.html'; }
+
+    // ===============================
+    // Funções Gerais
+    // ===============================
+    function sair() {
+      localStorage.removeItem('usuarioLogado');
+      window.location.href = 'index.html';
+    }
+
+    function toggleMenu() {
+      const menu = document.getElementById('dropdownMenu');
+      menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    }
+
+    document.addEventListener('DOMContentLoaded', verificarProfessor);
+  </script>
+</body>
+</html>
