@@ -376,7 +376,7 @@
 <script>
 async function carregarTurmas() {
   try {
-    const res = await fetch("/api/turmas");
+    const res = await apiFetch("/api/turmas");
     const data = await res.json();
     if (!data.sucesso) throw new Error(data.erro || "Erro ao carregar turmas");
 
@@ -409,7 +409,7 @@ window.excluirTurma = async function(id) {
   if (!confirm('Tem certeza que deseja excluir esta turma?')) return;
   
   try {
-    const res = await fetch(`/api/turmas/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/turmas/${id}`, { method: 'DELETE' });
     const data = await res.json();
     
     if (data.sucesso) {
@@ -429,6 +429,17 @@ window.excluirTurma = async function(id) {
 
 // carregar turmas assim que abrir o painel
 window.addEventListener('DOMContentLoaded', carregarTurmas);
+</script>
+<!-- ⭐⭐ ADICIONE ESTE BLOCO ACIMA DO script-admin.js ⭐⭐ -->
+<script>
+// URL da API no Render - SUBSTITUA pelo seu URL real do Render
+const API_URL = 'https://projetosemed2.onrender.com';
+
+// Função para fazer fetch com a URL correta
+async function apiFetch(endpoint, options = {}) {
+  const response = await fetch(`${API_URL}${endpoint}`, options);
+  return response;
+}
 </script>
 
 <script src="/script-admin.js"></script>

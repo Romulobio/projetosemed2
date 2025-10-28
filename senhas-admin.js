@@ -17,138 +17,200 @@ async function verificarPermissoesESenhas() {
     }
 }
 
-// Alterar própria senha
+// senhas-admin.js - Sistema de Gerenciamento de Senhas
+
+// ================== ALTERAR PRÓPRIA SENHA ==================
 async function alterarMinhaSenha() {
     const senhaAtual = document.getElementById('senhaAtual').value;
     const novaSenha = document.getElementById('novaSenha').value;
     const confirmarSenha = document.getElementById('confirmarSenha').value;
-    
     const mensagemDiv = document.getElementById('mensagemSenha');
-    
+
+    // Validações
     if (!senhaAtual || !novaSenha || !confirmarSenha) {
-        mostrarMensagem('Preencha todos os campos!', 'erro');
+        mostrarMensagemSenha('❌ Preencha todos os campos!', 'erro', mensagemDiv);
         return;
     }
-    
+
     if (novaSenha !== confirmarSenha) {
-        mostrarMensagem('As senhas não coincidem!', 'erro');
+        mostrarMensagemSenha('❌ As senhas não coincidem!', 'erro', mensagemDiv);
         return;
     }
-    
+
     if (novaSenha.length < 6) {
-        mostrarMensagem('A senha deve ter pelo menos 6 caracteres!', 'erro');
+        mostrarMensagemSenha('❌ A nova senha deve ter pelo menos 6 caracteres!', 'erro', mensagemDiv);
         return;
     }
-    
+
     try {
-        const response = await fetch('/alterar-senha', {
+        mostrarMensagemSenha('⏳ Alterando senha...', 'info', mensagemDiv);
+
+        const response = await apiFetch('/alterar-senha', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify({
                 senha_atual: senhaAtual,
                 nova_senha: novaSenha,
                 confirmar_senha: confirmarSenha
             })
         });
-        
-        const result = await response.json();
-        
-        if (result.sucesso) {
-            mostrarMensagem('✅ Senha alterada com sucesso!', 'sucesso');
+
+        const data = await response.json();
+
+        if (data.sucesso) {
+            mostrarMensagemSenha('✅ ' + data.mensagem, 'sucesso', mensagemDiv);
+            // Limpar formulário
             document.getElementById('senhaAtual').value = '';
             document.getElementById('novaSenha').value = '';
             document.getElementById('confirmarSenha').value = '';
         } else {
-            mostrarMensagem('❌ ' + result.erro, 'erro');
+            mostrarMensagemSenha('❌ ' + data.erro, 'erro', mensagemDiv);
         }
     } catch (error) {
-        mostrarMensagem('❌ Erro ao alterar senha!', 'erro');
-        console.error('Erro:', error);
-    }
-    
-    function mostrarMensagem(texto, tipo) {
-        mensagemDiv.textContent = texto;
-        mensagemDiv.className = `mensagem-senha ${tipo}`;
-        mensagemDiv.style.display = 'block';
+        console.error('Erro ao alterar senha:', error);
+        mostrarMensagemSenha('❌ Erro de conexão ao alterar senha!', 'erro', mensagemDiv);
     }
 }
 
-// Carregar usuários para o admin master
-async function carregarUsuariosParaSenha() {
-    try {
-        const response = await fetch('/admin/usuarios');
-        const result = await response.json();
-        
-        if (result.sucesso) {
-            const select = document.getElementById('selectUsuarioSenha');
-            select.innerHTML = '<option value="">Selecione um usuário</option>';
-            
-            result.usuarios.forEach(usuario => {
-                const option = document.createElement('option');
-                option.value = usuario.id;
-                option.textContent = `${usuario.nome} (${usuario.email}) - ${usuario.tipo}`;
-                select.appendChild(option);
-            });
-        }
-    } catch (error) {
-        console.error('Erro ao carregar usuários:', error);
-    }
-}
-
-// Redefinir senha de outro usuário
+// ================== REDEFINIR SENHA DE USUÁRIOS (APENAS ADMIN MASTER) ==================
 async function redefinirSenhaUsuario() {
     const usuarioId = document.getElementById('selectUsuarioSenha').value;
     const novaSenha = document.getElementById('novaSenhaUsuario').value;
-    
+    const mensagemDiv = document.getElementById('mensagemSenha');
+
+    // Validações
     if (!usuarioId) {
-        alert('❌ Selecione um usuário!');
+        mostrarMensagemSenha('❌ Selecione um usuário!', 'erro', mensagemDiv);
         return;
     }
-    
+
     if (!novaSenha || novaSenha.length < 6) {
-        alert('❌ A senha deve ter pelo menos 6 caracteres!');
+        mostrarMensagemSenha('❌ A nova senha deve ter pelo menos 6 caracteres!', 'erro', mensagemDiv);
         return;
     }
+
+    const confirmacao = confirm(`Tem certeza que deseja redefinir a senha deste usuário?\n\nA nova senha será: "${novaSenha}"`);
     
-    if (!confirm(`Tem certeza que deseja redefinir a senha deste usuário?\n\nO usuário precisará usar esta nova senha no próximo login.`)) {
+    if (!confirmacao) {
         return;
     }
-    
+
     try {
-        const response = await fetch('/admin/redefinir-senha', {
+        mostrarMensagemSenha('⏳ Redefinindo senha...', 'info', mensagemDiv);
+
+        const response = await apiFetch('/admin/redefinir-senha', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify({
                 usuario_id: usuarioId,
                 nova_senha: novaSenha
             })
         });
-        
-        const result = await response.json();
-        
-        if (result.sucesso) {
-            alert('✅ ' + result.mensagem);
+
+        const data = await response.json();
+
+        if (data.sucesso) {
+            mostrarMensagemSenha('✅ ' + data.mensagem, 'sucesso', mensagemDiv);
+            // Limpar campo de senha
             document.getElementById('novaSenhaUsuario').value = '';
-            document.getElementById('selectUsuarioSenha').value = '';
         } else {
-            alert('❌ ' + result.erro);
+            mostrarMensagemSenha('❌ ' + data.erro, 'erro', mensagemDiv);
         }
     } catch (error) {
-        alert('❌ Erro ao redefinir senha!');
-        console.error('Erro:', error);
+        console.error('Erro ao redefinir senha:', error);
+        mostrarMensagemSenha('❌ Erro de conexão ao redefinir senha!', 'erro', mensagemDiv);
     }
 }
 
-// Observar quando a aba de Senhas for aberta
-document.addEventListener('DOMContentLoaded', function() {
-    const senhasView = document.getElementById('view-Senhas');
+// ================== CARREGAR USUÁRIOS PARA REDEFINIÇÃO DE SENHA ==================
+async function carregarUsuariosParaRedefinicao() {
+    try {
+        const select = document.getElementById('selectUsuarioSenha');
+        select.innerHTML = '<option value="">Carregando usuários...</option>';
+
+        const response = await apiFetch('/admin/usuarios');
+        const data = await response.json();
+
+        if (data.sucesso) {
+            select.innerHTML = '<option value="">Selecione um usuário</option>';
+            
+            data.usuarios.forEach(usuario => {
+                const option = document.createElement('option');
+                option.value = usuario.id;
+                option.textContent = `${usuario.nome} (${usuario.email}) - ${usuario.tipo}`;
+                select.appendChild(option);
+            });
+
+            console.log(`✅ ${data.usuarios.length} usuários carregados para redefinição de senha`);
+        } else {
+            select.innerHTML = '<option value="">Erro ao carregar usuários</option>';
+            console.error('Erro ao carregar usuários:', data.erro);
+        }
+    } catch (error) {
+        console.error('Erro ao carregar usuários:', error);
+        const select = document.getElementById('selectUsuarioSenha');
+        select.innerHTML = '<option value="">Erro ao carregar</option>';
+    }
+}
+
+// ================== VERIFICAR PERMISSÕES DE ADMIN MASTER ==================
+async function verificarPermissoesAdminMaster() {
+    try {
+        const response = await apiFetch('/api/verificar-permissao-admin');
+        const result = await response.json();
+        
+        const secaoAdminMaster = document.getElementById('secaoAdminMaster');
+        
+        if (result.sucesso && result.tem_permissao) {
+            secaoAdminMaster.style.display = 'block';
+            carregarUsuariosParaRedefinicao();
+        } else {
+            secaoAdminMaster.style.display = 'none';
+        }
+    } catch (error) {
+        console.error('Erro ao verificar permissões:', error);
+        document.getElementById('secaoAdminMaster').style.display = 'none';
+    }
+}
+
+// ================== FUNÇÃO AUXILIAR PARA MOSTRAR MENSAGENS ==================
+function mostrarMensagemSenha(texto, tipo, elemento) {
+    elemento.innerHTML = texto;
     
+    // Remove classes anteriores
+    elemento.classList.remove('sucesso', 'erro', 'info');
+    
+    // Adiciona classe conforme o tipo
+    elemento.classList.add(tipo);
+    
+    // Mostra o elemento
+    elemento.style.display = 'block';
+    
+    // Esconde a mensagem após 5 segundos (exceto para mensagens de sucesso)
+    if (tipo !== 'info') {
+        setTimeout(() => {
+            elemento.style.display = 'none';
+        }, 5000);
+    }
+}
+
+// ================== INICIALIZAÇÃO ==================
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('✅ Sistema de senhas carregado!');
+    
+    // Verifica permissões quando a aba de senhas for aberta
+    const senhasView = document.getElementById('view-Senhas');
     if (senhasView) {
         const observer = new MutationObserver(function(mutations) {
             mutations.forEach(function(mutation) {
                 if (mutation.type === 'attributes' && mutation.attributeName === 'style') {
                     if (senhasView.style.display !== 'none') {
-                        verificarPermissoesESenhas();
+                        console.log('🔐 Aba de Senhas aberta - verificando permissões...');
+                        verificarPermissoesAdminMaster();
                     }
                 }
             });
@@ -156,4 +218,53 @@ document.addEventListener('DOMContentLoaded', function() {
         
         observer.observe(senhasView, { attributes: true });
     }
+
+    // Adiciona estilos CSS para as mensagens
+    const style = document.createElement('style');
+    style.textContent = `
+        .mensagem-senha {
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+            font-weight: 500;
+        }
+        
+        .mensagem-senha.sucesso {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .mensagem-senha.erro {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .mensagem-senha.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .card-section.senha-propria,
+        .card-section.senha-admin {
+            margin-bottom: 24px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        
+        .card-section.senha-propria {
+            border-left-color: #28a745;
+        }
+        
+        .card-section.senha-admin {
+            border-left-color: #007bff;
+        }
+    `;
+    document.head.appendChild(style);
 });

@@ -94,5 +94,56 @@
 
     document.addEventListener('DOMContentLoaded', verificarProfessor);
   </script>
+  <!-- ⭐⭐ ADICIONE ESTE BLOCO ANTES DO </body> ⭐⭐ -->
+<script>
+// URL da API no Render - SUBSTITUA pelo seu URL real do Render
+const API_URL = 'https://projetosemed2.onrender.com';
+
+// Função para verificar se o professor está logado (ATUALIZADA)
+async function verificarProfessor() {
+  const usuario = JSON.parse(localStorage.getItem('usuarioLogado'));
+  
+  if (!usuario || usuario.tipo !== 'professor') {
+    window.location.href = 'index.html';
+    return;
+  }
+  
+  // Verifica no servidor se a sessão ainda é válida
+  try {
+    const response = await fetch(`${API_URL}/api/dados-usuario`, {
+      credentials: 'include' // importante para enviar a sessão
+    });
+    
+    if (!response.ok) {
+      throw new Error('Sessão expirada');
+    }
+    
+    document.getElementById('nome-professor').textContent = usuario.nome;
+    atualizarData();
+  } catch (error) {
+    console.error('Erro ao verificar sessão:', error);
+    localStorage.removeItem('usuarioLogado');
+    window.location.href = 'index.html';
+  }
+}
+
+// Função para fazer logout (ATUALIZADA)
+async function sair() {
+  try {
+    await fetch(`${API_URL}/logout`, {
+      method: 'POST',
+      credentials: 'include'
+    });
+  } catch (error) {
+    console.error('Erro no logout:', error);
+  } finally {
+    localStorage.removeItem('usuarioLogado');
+    window.location.href = 'index.html';
+  }
+}
+
+// Substitua a função verificarProfessor existente
+document.addEventListener('DOMContentLoaded', verificarProfessor);
+</script>
 </body>
 </html>

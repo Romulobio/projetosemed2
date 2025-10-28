@@ -68,7 +68,7 @@ async function fazerLogin(tipo) {
       body = { email, senha };
     }
 
-    const res = await fetch('/login', {
+    const res = await fetch(`${API_URL}/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
@@ -133,7 +133,7 @@ async function fazerCadastro(tipo) {
 
     }
 
-    const res = await fetch('/cadastro', {
+    const res = await fetch(`${API_URL}/cadastro`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)

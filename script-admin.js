@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = Object.fromEntries(new FormData(form));
 
     try {
-      const res = await fetch("/api/turmas", {
+      const res = await apiFetch("/api/turmas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const res = await fetch("/api/alunos", {
+      const res = await apiFetch("/api/alunos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nome, turma_id }),
@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
       tipo: "professor",
     };
     try {
-      const res = await fetch("/cadastro", {
+      const res = await apiFetch("/cadastro", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -138,7 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const res = await fetch("/api/vincular", {
+      const res = await apiFetch("/api/vincular", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ professorId, turmaId }),
@@ -159,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ================== CARREGAR TURMAS ==================
   async function carregarTurmas() {
     try {
-      const res = await fetch("/api/turmas");
+      const res = await apiFetch("/api/turmas");
       const data = await res.json();
       if (!data.sucesso) throw new Error(data.erro || "Erro ao carregar turmas");
 
@@ -194,7 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tbody.innerHTML = '';
     
     try {
-      const res = await fetch('/api/alunos');
+      const res = await apiFetch('/api/alunos');
       const data = await res.json();
       
       if (data.sucesso && data.alunos.length > 0) {
@@ -245,7 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!confirm('Tem certeza que deseja excluir este aluno?')) return;
     
     try {
-      const res = await fetch(`/api/alunos/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/alunos/${id}`, { method: 'DELETE' });
       const data = await res.json();
       
       if (data.sucesso) {
@@ -264,7 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ================== CARREGAR PROFESSORES ==================
   async function carregarProfessores() {
     try {
-      const res = await fetch("/api/professores");
+      const res = await apiFetch("/api/professores");
       const data = await res.json();
       if (!data.sucesso) throw new Error(data.erro || "Erro ao carregar professores");
 
@@ -278,7 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const professoresComDisciplinas = await Promise.all(
         data.professores.map(async (prof) => {
           try {
-            const resDisciplinas = await fetch(`/api/disciplinas-professor/${prof.id}`);
+            const resDisciplinas = await apiFetch(`/api/disciplinas-professor/${prof.id}`);
             const dataDisciplinas = await resDisciplinas.json();
             return {
               ...prof,
@@ -340,7 +340,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!confirm('Tem certeza que deseja excluir este professor?')) return;
     
     try {
-      const res = await fetch(`/api/professores/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/professores/${id}`, { method: 'DELETE' });
       const data = await res.json();
       
       if (data.sucesso) {
@@ -362,7 +362,7 @@ window.excluirTurma = async function(id) {
   if (!confirm('Tem certeza que deseja excluir esta turma?\n\n⚠️ Esta ação não pode ser desfeita.')) return;
   
   try {
-    const res = await fetch(`/api/turmas/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/turmas/${id}`, { method: 'DELETE' });
     const data = await res.json();
     
     if (data.sucesso) {
@@ -391,7 +391,7 @@ window.excluirTurma = async function(id) {
     const selectTurmaAluno = document.getElementById("select-turma-aluno");
     const selectTurmaVinculo = document.getElementById("select-turma-vinculo");
     try {
-      const res = await fetch("/api/turmas");
+      const res = await apiFetch("/api/turmas");
       const data = await res.json();
       selectTurmaAluno.innerHTML = "";
       selectTurmaVinculo.innerHTML = "";
@@ -417,9 +417,9 @@ window.excluirTurma = async function(id) {
   async function atualizarContagens() {
     try {
       const [t1, t2, t3] = await Promise.all([
-        fetch("/api/turmas").then((r) => r.json()),
-        fetch("/api/professores").then((r) => r.json()),
-        fetch("/api/alunos").then((r) => r.json()),
+        apiFetch("/api/turmas").then((r) => r.json()),
+        apiFetch("/api/professores").then((r) => r.json()),
+        apiFetch("/api/alunos").then((r) => r.json()),
       ]);
       document.getElementById("count-turmas").textContent = t1.turmas?.length || 0;
       document.getElementById("count-professores").textContent = t2.professores?.length || 0;
@@ -437,7 +437,7 @@ window.excluirTurma = async function(id) {
           const select = document.getElementById("select-professor-disciplina");
           select.innerHTML = "<option value=''>Carregando professores...</option>";
           
-          const response = await fetch("/api/professores");
+          const response = await apiFetch("/api/professores");
           const data = await response.json();
           
           if (data.sucesso) {
@@ -460,7 +460,7 @@ window.excluirTurma = async function(id) {
   // Carregar todas as disciplinas disponíveis
   async function carregarTodasDisciplinas() {
       try {
-          const response = await fetch("/api/todas-disciplinas");
+          const response = await apiFetch("/api/todas-disciplinas");
           const data = await response.json();
           
           if (data.sucesso) {
@@ -502,7 +502,7 @@ window.excluirTurma = async function(id) {
       
       try {
           // Carrega disciplinas vinculadas
-          const response = await fetch(`/api/disciplinas-professor/${professorId}`);
+          const response = await apiFetch(`/api/disciplinas-professor/${professorId}`);
           const data = await response.json();
           
           const listaContainer = document.getElementById("lista-disciplinas-vinculadas");
@@ -571,7 +571,7 @@ window.excluirTurma = async function(id) {
       }
       
       try {
-          const response = await fetch("/api/vincular-disciplinas", {
+          const response = await apiFetch("/api/vincular-disciplinas", {
               method: "POST",
               headers: {
                   "Content-Type": "application/json",
@@ -604,7 +604,7 @@ window.excluirTurma = async function(id) {
       }
       
       try {
-          const response = await fetch("/api/remover-disciplina", {
+          const response = await apiFetch("/api/remover-disciplina", {
               method: "POST",
               headers: {
                   "Content-Type": "application/json",
@@ -637,7 +637,7 @@ window.excluirProfessor = async function(id, nome) {
     if (!confirmacao) return;
     
     try {
-        const res = await fetch(`/api/professores/${id}`, { 
+        const res = await apiFetch(`/api/professores/${id}`, { 
             method: 'DELETE' 
         });
         const data = await res.json();
@@ -657,7 +657,7 @@ window.excluirProfessor = async function(id, nome) {
 }
   // ================== LOGOUT ==================
   document.getElementById("btn-logout").addEventListener("click", async () => {
-    await fetch("/logout", { method: "POST" });
+    await apiFetch("/logout", { method: "POST" });
     window.location.href = "/login.html";
   });
 
@@ -669,7 +669,7 @@ async function carregarAdministradores() {
         const select = document.getElementById('select-admins');
         select.innerHTML = '<option value="">Carregando administradores...</option>';
         
-        const response = await fetch('/api/administradores');
+        const response = await apiFetch('/api/administradores');
         const data = await response.json();
         
         if (data.sucesso) {
@@ -761,7 +761,7 @@ async function alternarPermissaoAdmin() {
     }
     
     try {
-        const response = await fetch('/api/toggle-admin-permission', {
+        const response = await apiFetch('/api/toggle-admin-permission', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -808,7 +808,7 @@ document.getElementById("btn-toggle-admin").addEventListener("click", alternarPe
 
 async function verificarPermissoesCadastroAdmin() {
     try {
-        const response = await fetch('/api/verificar-permissao-admin');
+        const response = await apiFetch('/api/verificar-permissao-admin');
         const result = await response.json();
         
         console.log('🔍 Resultado da verificação de permissão:', result);
@@ -861,7 +861,7 @@ async function cadastrarNovoAdmin(event) {
     try {
         mostrarMensagemCadastro('⏳ Cadastrando administrador...', 'info');
         
-        const response = await fetch('/cadastrar-admin', {
+        const response = await apiFetch('/cadastrar-admin', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

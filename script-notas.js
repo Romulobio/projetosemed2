@@ -62,7 +62,7 @@ async function carregarTurmasProfessor() {
         
         selectTurma.innerHTML = '<option value="">Carregando turmas...</option>';
         
-        const response = await fetch('/api/notas-turmas-professor');
+        const response = await fetch(`${API_URL}/api/notas-turmas-professor`);
         console.log('📡 Resposta da API:', response.status);
         
         if (!response.ok) {
@@ -143,7 +143,7 @@ async function carregarNotas() {
     const turmaId = estado.alunos[0].turma_id;
     
     try {
-        const response = await fetch(`/api/notas-turma?turma_id=${turmaId}&unidade=${estado.unidadeSelecionada}`);
+        const response = await fetch(`${API_URL}/api/notas-turma?turma_id=${turmaId}&unidade=${estado.unidadeSelecionada}`);
         
         if (!response.ok) {
             throw new Error(`Erro HTTP: ${response.status}`);
@@ -183,7 +183,7 @@ async function carregarMediasAnuais() {
     const turmaId = estado.alunos[0].turma_id;
     
     try {
-        const response = await fetch(`/api/medias-anuais?turma_id=${turmaId}`);
+        const response = await fetch(`${API_URL}/api/medias-anuais?turma_id=${turmaId}`);
         
         if (!response.ok) {
             throw new Error(`Erro HTTP: ${response.status}`);
@@ -419,7 +419,7 @@ function criarLinhaTabela(aluno, notas, mediaUnidade, recuperacao) {
                         value="${notaRecuperacao}"
                         data-aluno="${aluno.id}" data-tipo="recuperacao"
                         placeholder="Nota recuperação"
-                        oninput="calcularMediaAluno(${aluno.id})">` : 
+                        oninput="calcularMediaAluno(${alunoId})">` : 
                 "Não"
             }
         </td>
@@ -555,7 +555,7 @@ async function salvarTodasNotas() {
     });
     
     try {
-        const response = await fetch('/api/salvar-notas', {
+        const response = await fetch(`${API_URL}/api/salvar-notas`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

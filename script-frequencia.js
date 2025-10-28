@@ -153,7 +153,7 @@ async function carregarTurmasProfessor() {
         
         selectTurma.innerHTML = '<option value="">Carregando turmas...</option>';
         
-        const response = await fetch('/api/alunos-turma-professor');
+        const response = await fetch(`${API_URL}/api/alunos-turma-professor`);
         console.log('📡 Resposta da API:', response.status);
         
         if (!response.ok) {
@@ -310,8 +310,6 @@ function fecharListaAlunos() {
     }
 }
 
-// ... (mantenha as funções salvarFrequencia e carregarFrequenciaServidor do código anterior)
-
 async function salvarFrequencia() {
     if (!turmaSelecionada || !turmaIdSelecionada || alunosDaTurma.length === 0) {
         alert('Selecione uma turma primeiro!');
@@ -354,7 +352,7 @@ async function salvarFrequencia() {
     try {
         console.log('Enviando frequências:', { dia, mes, ano, turma_id: turmaIdSelecionada, frequencias });
         
-        const response = await fetch('/salvar-frequencias', {
+        const response = await fetch(`${API_URL}/salvar-frequencias`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ 
@@ -383,7 +381,7 @@ async function salvarFrequencia() {
 
 async function carregarFrequenciaServidor(dia, mes, ano, turmaId) {
     try {
-        const response = await fetch(`/obter-frequencia?dia=${dia}&mes=${mes}&ano=${ano}&turma_id=${turmaId}`);
+        const response = await fetch(`${API_URL}/obter-frequencia?dia=${dia}&mes=${mes}&ano=${ano}&turma_id=${turmaId}`);
         const result = await response.json();
         
         if (!result.sucesso) return;
